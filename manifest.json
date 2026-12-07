@@ -1,0 +1,25 @@
+{
+  "name": "Reset 7 Sfide",
+  "short_name": "7 Sfide",
+  "description": "Piano progressivo per le 7 sfide di disciplina, timer integrati e diario serale.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121216",
+  "theme_color": "#121216",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
