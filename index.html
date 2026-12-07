@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#121216" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon-192.png" />
+  <title>Reset 7 Sfide</title>
+  <style>
+    :root {
+      --bg: #121216;
+      --surface: #1b1b22;
+      --surface-2: #24242e;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f5c542;
+      --accent-dim: rgba(245, 197, 66, 0.14);
+      --green: #34d399;
+      --green-dim: rgba(52, 211, 153, 0.14);
+      --border: #2c2c38;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      line-height: 1.45;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(18, 18, 22, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: -0.02em; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; gap: 6px; }
+    .btn-icon {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-icon.active { border-color: var(--accent); color: var(--accent); }
+    main { max-width: 600px; margin: 0 auto; padding: 16px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .card.done { border-color: rgba(52, 211, 153, 0.45); background: linear-gradient(180deg, rgba(52, 211, 153, 0.06), var(--surface)); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-dim);
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .badge.green { background: var(--green-dim); color: var(--green); }
+    .badge.locked { background: var(--surface-2); color: var(--muted); }
+    .card h3 { margin: 0 0 4px; font-size: 16px; }
+    .card p { margin: 0; font-size: 13px; color: var(--muted); }
+    .check-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: transparent;
+      color: transparent;
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card.done .check-btn {
+      background: var(--green);
+      border-color: var(--green);
+      color: #0b1410;
+      font-weight: bold;
+    }
+    .widget {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn.primary { background: var(--accent); color: #121216; border-color: var(--accent); }
+    .timer-display { font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 700; color: var(--accent); }
+    .progress-bar {
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-fill { height: 100%; background: var(--accent); transition: width 0.25s; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+    input[type="time"], input[type="date"], textarea {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    textarea { width: 100%; min-height: 76px; resize: vertical; margin-top: 6px; margin-bottom: 12px; }
+    label { font-size: 13px; font-weight: 600; color: var(--text); display: block; }
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(18, 18, 22, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px 16px;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-btn span.ico { font-size: 18px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .modal h2 { margin: 0 0 12px; font-size: 18px; }
+    .entry {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    .entry-date { font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+    .muted { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Reset 7 Sfide</h1>
+      <p id="daySubtitle">Giorno 1</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" id="btnNotify" title="Attiva notifiche">🔔</button>
+      <button class="btn-icon" id="btnSound" title="Test suono">🔊</button>
+      <button class="btn-icon" id="btnSettings" title="Impostazioni">⚙️</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-today" class="section active">
+      <div id="todayList"></div>
+    </section>
+
+    <section id="tab-roadmap" class="section">
+      <div id="roadmapList"></div>
+    </section>
+
+    <section id="tab-journal" class="section">
+      <div class="card">
+        <h3>Diario Serale</h3>
+        <p class="muted" style="margin-bottom:12px;">Salva la riflessione di oggi in locale sul telefono.</p>
+        <label for="j1">1. Cosa hai fatto oggi?</label>
+        <textarea id="j1" placeholder="Fatti concreti della giornata..."></textarea>
+        <label for="j2">2. Cosa ti ha drenato energia?</label>
+        <textarea id="j2" placeholder="Persone, abitudini, distrazioni..."></textarea>
+        <label for="j3">3. Cosa farai diversamente domani?</label>
+        <textarea id="j3" placeholder="Un aggiustamento pratico..."></textarea>
+        <button class="pill-btn primary" id="saveJournal" style="width:100%;">Salva nota di oggi</button>
+      </div>
+      <div class="card">
+        <h3>Storico</h3>
+        <div id="journalHistory"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="today"><span class="ico">✅</span>Oggi</button>
+    <button class="nav-btn" data-tab="roadmap"><span class="ico">🗺️</span>Roadmap</button>
+    <button class="nav-btn" data-tab="journal"><span class="ico">📓</span>Diario</button>
+  </nav>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h2>Impostazioni</h2>
+      <label for="startDateInput">Data di inizio percorso (Giorno 1)</label>
+      <div class="row" style="margin-bottom:16px;">
+        <input type="date" id="startDateInput" style="width:100%;" />
+      </div>
+      <p class="muted" style="margin-bottom:16px;">
+        Nota PWA: le notifiche sonore del browser funzionano finché l'app è aperta o in background attivo. Per sveglie garantite a schermo spento usa l'app Orologio.
+      </p>
+      <div class="row">
+        <button class="pill-btn" id="closeSettings">Chiudi</button>
+        <button class="pill-btn primary" id="saveSettings">Salva</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHALLENGES = [
+      { id: 'sugar', num: 1, title: 'Zero Zuccheri', desc: 'Niente dolci, bibite zuccherate o snack industriali.', startDay: 1, duration: 30, defaultTime: '08:00', type: 'check' },
+      { id: 'water', num: 2, title: 'Idratazione (2.5 - 3L)', desc: 'Bevi regolarmente durante la giornata.', startDay: 1, duration: 21, defaultTime: '11:00', type: 'water' },
+      { id: 'screens', num: 3, title: 'Stop Schermi alle 22:00', desc: 'Niente scrolling o messaggi dopo le 22:00.', startDay: 8, duration: 14, defaultTime: '22:00', type: 'check' },
+      { id: 'meditation', num: 4, title: '10 Minuti di Meditazione', desc: 'Seduto in silenzio, focus sul respiro.', startDay: 15, duration: 21, defaultTime: '19:00', type: 'timer', seconds: 600 },
+      { id: 'cold', num: 5, title: 'Doccia Fredda 60s', desc: 'Termina la doccia con 60 secondi di acqua fredda.', startDay: 22, duration: 30, defaultTime: '07:30', type: 'timer', seconds: 60 },
+      { id: 'offline', num: 6, title: 'Sparisci per 3 Ore', desc: 'Una volta a settimana: zero telefono, zero rumore.', startDay: 22, duration: 35, defaultTime: '15:00', type: 'check', weekly: true },
+      { id: 'journal', num: 7, title: 'Journaling Serale', desc: 'Rispondi alle 3 domande nella scheda Diario.', startDay: 29, duration: 30, defaultTime: '21:30', type: 'check' }
+    ];
+
+    const STORAGE_KEY = 'reset7_pwa_v1';
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+      startDate: '2026-12-07',
+      checks: {},
+      water: {},
+      reminders: Object.fromEntries(CHALLENGES.map(c => [c.id, { enabled: true, time: c.defaultTime }])),
+      journal: {},
+      lastNotified: {}
+    };
+
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function currentDayNumber() {
+      const start = new Date(state.startDate + 'T00:00:00');
+      const now = new Date(todayISO() + 'T00:00:00');
+      return Math.floor((now - start) / 86400000) + 1;
+    }
+
+    function playTone(freq = 528, duration = 0.6) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    let activeTimers = {};
+    function toggleTimer(id, totalSec) {
+      if (activeTimers[id]) {
+        clearInterval(activeTimers[id].interval);
+        delete activeTimers[id];
+        renderToday();
+        return;
+      }
+      activeTimers[id] = { remaining: totalSec };
+      activeTimers[id].interval = setInterval(() => {
+        activeTimers[id].remaining--;
+        const el = document.getElementById('timer-' + id);
+        if (el) el.textContent = formatSec(activeTimers[id].remaining);
+        if (activeTimers[id].remaining <= 0) {
+          clearInterval(activeTimers[id].interval);
+          delete activeTimers[id];
+          playTone(432, 1.2);
+          setTimeout(() => playTone(648, 1.2), 350);
+          toggleCheck(id, true);
+        }
+      }, 1000);
+      renderToday();
+    }
+
+    function formatSec(s) {
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`;
+    }
+
+    function toggleCheck(id, forceVal = null) {
+      const key = todayISO();
+      if (!state.checks[key]) state.checks[key] = {};
+      state.checks[key][id] = forceVal !== null ? forceVal : !state.checks[key][id];
+      if (state.checks[key][id]) playTone(660, 0.2);
+      saveState();
+      renderToday();
+      renderRoadmap();
+    }
+
+    function addWater(delta) {
+      const key = todayISO();
+      const cur = state.water[key] || 0;
+      const next = Math.max(0, Math.round((cur + delta) * 100) / 100);
+      state.water[key] = next;
+      if (next >= 2.5) {
+        if (!state.checks[key]) state.checks[key] = {};
+        state.checks[key]['water'] = true;
+      }
+      saveState();
+      renderToday();
+    }
+
+    function renderToday() {
+      const day = currentDayNumber();
+      document.getElementById('daySubtitle').textContent = day < 1 ? `Inizia tra ${1 - day} giorni` : `Giorno ${day} del percorso`;
+      const key = todayISO();
+      const todayChecks = state.checks[key] || {};
+      const active = CHALLENGES.filter(c => day >= c.startDay && day < c.startDay + c.duration);
+      const container = document.getElementById('todayList');
+
+      if (active.length === 0) {
+        container.innerHTML = `<div class="card"><h3>Nessuna sfida attiva oggi</h3><p>Controlla la data di inizio nelle impostazioni (⚙️) o guarda la Roadmap.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = active.map(c => {
+        const done = !!todayChecks[c.id];
+        const progressDay = Math.min(c.duration, day - c.startDay + 1);
+        let widget = '';
+        if (c.type === 'water') {
+          const w = state.water[key] || 0;
+          widget = `<div class="widget">
+            <strong>${w.toFixed(2)} / 2.50 L</strong>
+            <div style="display:flex;gap:6px;">
+              <button class="pill-btn" onclick="addWater(0.25)">+250 ml</button>
+              <button class="pill-btn" onclick="addWater(0.5)">+500 ml</button>
+              <button class="pill-btn" onclick="addWater(-0.25)">-</button>
+            </div>
+          </div>`;
+        } else if (c.type === 'timer') {
+          const running = !!activeTimers[c.id];
+          const rem = running ? activeTimers[c.id].remaining : c.seconds;
+          widget = `<div class="widget">
+            <span class="timer-display" id="timer-${c.id}">${formatSec(rem)}</span>
+            <button class="pill-btn ${running ? '' : 'primary'}" onclick="toggleTimer('${c.id}', ${c.seconds})">${running ? 'Stop' : 'Avvia Timer'}</button>
+          </div>`;
+        }
+        return `<div class="card ${done ? 'done' : ''}">
+          <div class="card-top">
+            <div>
+              <span class="badge ${done ? 'green' : ''}">Sfida ${c.num} • Giorno ${progressDay}/${c.duration}</span>
+              <h3>${c.title}</h3>
+              <p>${c.desc}</p>
+            </div>
+            <button class="check-btn" onclick="toggleCheck('${c.id}')">${done ? '✓' : ''}</button>
+          </div>
+          ${widget}
+        </div>`;
+      }).join('');
+    }
+
+    function renderRoadmap() {
+      const day = currentDayNumber();
+      const container = document.getElementById('roadmapList');
+      container.innerHTML = CHALLENGES.map(c => {
+        const rem = state.reminders[c.id] || { enabled: true, time: c.defaultTime };
+        const status = day < c.startDay ? `Si sblocca al Giorno ${c.startDay}` : (day >= c.startDay + c.duration ? 'Completata' : `Attiva (Giorno ${day - c.startDay + 1}/${c.duration})`);
+        const pct = day < c.startDay ? 0 : Math.min(100, Math.round(((day - c.startDay + 1) / c.duration) * 100));
+        return `<div class="card">
+          <span class="badge ${day < c.startDay ? 'locked' : ''}">${status}</span>
+          <h3>${c.num}. ${c.title}</h3>
+          <p>${c.desc}</p>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="row">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:500;">
+              <input type="checkbox" ${rem.enabled ? 'checked' : ''} onchange="updateReminder('${c.id}', this.checked, null)" />
+              Avviso
+            </label>
+            <input type="time" value="${rem.time}" onchange="updateReminder('${c.id}', null, this.value)" />
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function updateReminder(id, enabled, time) {
+      if (enabled !== null) state.reminders[id].enabled = enabled;
+      if (time !== null) state.reminders[id].time = time;
+      saveState();
+    }
+
+    function renderJournal() {
+      const key = todayISO();
+      const cur = state.journal[key] || { q1: '', q2: '', q3: '' };
+      document.getElementById('j1').value = cur.q1;
+      document.getElementById('j2').value = cur.q2;
+      document.getElementById('j3').value = cur.q3;
+
+      const hist = Object.entries(state.journal).sort((a,b) => b[0].localeCompare(a[0]));
+      const el = document.getElementById('journalHistory');
+      if (hist.length === 0) {
+        el.innerHTML = '<p class="muted">Nessuna nota salvata.</p>';
+        return;
+      }
+      el.innerHTML = hist.map(([date, e]) => `
+        <div class="entry">
+          <div class="entry-date">${date}</div>
+          <div><strong>Fatto:</strong> ${e.q1 || '-'}</div>
+          <div><strong>Drenato:</strong> ${e.q2 || '-'}</div>
+          <div><strong>Domani:</strong> ${e.q3 || '-'}</div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('saveJournal').onclick = () => {
+      const key = todayISO();
+      state.journal[key] = {
+        q1: document.getElementById('j1').value.trim(),
+        q2: document.getElementById('j2').value.trim(),
+        q3: document.getElementById('j3').value.trim()
+      };
+      if (!state.checks[key]) state.checks[key] = {};
+      state.checks[key]['journal'] = true;
+      saveState();
+      playTone(660, 0.25);
+      renderJournal();
+      renderToday();
+    };
+
+    // Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      };
+    });
+
+    // Settings
+    const modal = document.getElementById('settingsModal');
+    document.getElementById('btnSettings').onclick = () => {
+      document.getElementById('startDateInput').value = state.startDate;
+      modal.classList.add('open');
+    };
+    document.getElementById('closeSettings').onclick = () => modal.classList.remove('open');
+    document.getElementById('saveSettings').onclick = () => {
+      const v = document.getElementById('startDateInput').value;
+      if (v) { state.startDate = v; saveState(); renderToday(); renderRoadmap(); }
+      modal.classList.remove('open');
+    };
+
+    // Sound & Notifications
+    document.getElementById('btnSound').onclick = () => playTone(528, 0.5);
+    const btnNotify = document.getElementById('btnNotify');
+    function updateNotifyBtn() {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        btnNotify.classList.add('active');
+      }
+    }
+    btnNotify.onclick = async () => {
+      if (!('Notification' in window)) return alert('Notifiche non supportate da questo browser.');
+      const perm = await Notification.requestPermission();
+      updateNotifyBtn();
+      if (perm === 'granted') {
+        playTone(587, 0.3);
+        new Notification('Reset 7 Sfide', { body: 'Notifiche attivate!' });
+      }
+    };
+
+    // Check reminders every 30s
+    setInterval(() => {
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      const day = currentDayNumber();
+      const key = todayISO();
+      CHALLENGES.forEach(c => {
+        if (day < c.startDay || day >= c.startDay + c.duration) return;
+        const rem = state.reminders[c.id];
+        if (!rem || !rem.enabled || rem.time !== hhmm) return;
+        const stamp = `${key}_${c.id}_${hhmm}`;
+        if (state.lastNotified[stamp]) return;
+        state.lastNotified[stamp] = true;
+        saveState();
+        playTone(528, 0.7);
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification(`Sfida ${c.num}: ${c.title}`, { body: c.desc });
+        }
+      });
+    }, 30000);
+
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    updateNotifyBtn();
+    renderToday();
+    renderRoadmap();
+    renderJournal();
+  </script>
+</body>
+</html>
